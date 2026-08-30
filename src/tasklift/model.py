@@ -43,3 +43,25 @@ class MigrationResult:
     @property
     def has_errors(self) -> bool:
         return any(finding.severity == "error" for finding in self.findings)
+
+
+@dataclass(frozen=True, slots=True)
+class RunReport:
+    mode: Literal["audit", "plan"]
+    source: str
+    files: tuple[str, ...]
+    findings: tuple[Finding, ...]
+    rewrites: tuple[Rewrite, ...]
+    output: str | None = None
+
+    @property
+    def error_count(self) -> int:
+        return sum(finding.severity == "error" for finding in self.findings)
+
+    @property
+    def warning_count(self) -> int:
+        return sum(finding.severity == "warning" for finding in self.findings)
+
+    @property
+    def has_errors(self) -> bool:
+        return self.error_count > 0

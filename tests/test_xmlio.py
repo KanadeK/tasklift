@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from tasklift.xmlio import TaskXmlError, discover_task_files, load_task
+from tasklift.xmlio import MAX_TASK_XML_BYTES, TaskXmlError, discover_task_files, load_task
 
 NS = "http://schemas.microsoft.com/windows/2004/02/mit/task"
 
@@ -79,3 +79,14 @@ def test_rejects_malformed_or_unsupported_task_xml(tmp_path: Path, xml: str, cod
 
     assert raised.value.code == code
     assert str(source) in str(raised.value)
+
+
+def test_rejects_xml_larger_than_the_documented_boundary(tmp_path: Path) -> None:
+    source = tmp_path / "oversized.xml"
+    source.write_bytes(b" " * (MAX_TASK_XML_BYTES + 1))
+
+    with pytest.raises(TaskXmlError) as raised:
+        load_task(source)
+
+    assert raised.value.code == "TL100"
+    assert "5 MiB" in str(raised.value)

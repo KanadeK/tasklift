@@ -7,6 +7,8 @@ from tasklift.model import TaskDocument
 
 TASK_NAMESPACE = "http://schemas.microsoft.com/windows/2004/02/mit/task"
 NS = {"task": TASK_NAMESPACE}
+MAX_TASK_FILES = 1_000
+MAX_TASK_XML_BYTES = 5 * 1024 * 1024
 
 
 class TaskXmlError(RuntimeError):
@@ -24,16 +26,28 @@ def discover_task_files(target: Path) -> list[Path]:
     if not target.exists():
         raise TaskXmlError("TL100", target, "input does not exist")
     if target.is_file():
+        if target.is_symlink():
+            raise TaskXmlError("TL100", target, "symbolic-link inputs are not accepted")
         if target.suffix.lower() != ".xml":
             raise TaskXmlError("TL100", target, "input file must have an .xml suffix")
         return [target]
     if not target.is_dir():
         raise TaskXmlError("TL100", target, "input is neither a file nor a directory")
 
-    files = sorted(
-        (path for path in target.rglob("*") if path.is_file() and path.suffix.lower() == ".xml"),
-        key=lambda path: path.relative_to(target).as_posix().casefold(),
-    )
+    files: list[Path] = []
+    try:
+        for path in target.rglob("*"):
+            if path.is_file() and path.suffix.lower() == ".xml":
+                if path.is_symlink():
+                    raise TaskXmlError("TL100", path, "symbolic-link inputs are not accepted")
+                files.append(path)
+                if len(files) > MAX_TASK_FILES:
+                    raise TaskXmlError(
+                        "TL100", target, f"directory exceeds the {MAX_TASK_FILES}-file limit"
+                    )
+    except OSError as error:
+        raise TaskXmlError("TL100", target, f"cannot enumerate input directory: {error}") from error
+    files.sort(key=lambda path: path.relative_to(target).as_posix().casefold())
     if not files:
         raise TaskXmlError("TL100", target, "directory contains no .xml files")
     return files
@@ -41,6 +55,13 @@ def discover_task_files(target: Path) -> list[Path]:
 
 def load_task(source: Path) -> TaskDocument:
     """Parse and validate the TaskLift-supported Task Scheduler schema boundary."""
+
+    try:
+        size = source.stat().st_size
+    except OSError as error:
+        raise TaskXmlError("TL100", source, f"cannot inspect input: {error}") from error
+    if size > MAX_TASK_XML_BYTES:
+        raise TaskXmlError("TL100", source, "task XML exceeds the 5 MiB limit")
 
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     try:

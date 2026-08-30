@@ -5,8 +5,8 @@
 - [x] Spec, ADR, plan, and project rules written before product code.
 - [x] RED parser tests observed failing.
 - [x] Parser implementation green.
-- [ ] RED analysis/rewrite tests observed failing.
-- [ ] Analysis/rewrite implementation green and committed.
+- [x] RED analysis/rewrite tests observed failing.
+- [x] Analysis/rewrite implementation green.
 - [ ] CLI/report/example tests and implementation complete.
 - [ ] Documentation, CI, packaging, and repair workflow complete.
 - [ ] Local release gate passes.

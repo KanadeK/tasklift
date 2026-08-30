@@ -3,6 +3,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 
 @dataclass(slots=True)
@@ -13,3 +14,32 @@ class TaskDocument:
     tree: ET.ElementTree[ET.Element[str]]
     root: ET.Element[str]
     uri: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Finding:
+    code: str
+    severity: Literal["error", "warning"]
+    file: str
+    field: str
+    message: str
+    repair: str
+
+
+@dataclass(frozen=True, slots=True)
+class Rewrite:
+    file: str
+    field: str
+    before: str
+    after: str
+
+
+@dataclass(frozen=True, slots=True)
+class MigrationResult:
+    root: ET.Element[str]
+    findings: tuple[Finding, ...]
+    rewrites: tuple[Rewrite, ...]
+
+    @property
+    def has_errors(self) -> bool:
+        return any(finding.severity == "error" for finding in self.findings)

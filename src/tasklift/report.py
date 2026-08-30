@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from html import escape
 
 from tasklift.model import RunReport
 
@@ -52,7 +53,7 @@ def render_markdown(report: RunReport) -> str:
     lines = [
         f"# TaskLift {report.mode} report",
         "",
-        f"- Source: `{report.source}`",
+        f"- Source: {_cell(report.source)}",
         f"- Tasks: {len(report.files)}",
         f"- Errors: {report.error_count}",
         f"- Warnings: {report.warning_count}",
@@ -67,8 +68,8 @@ def render_markdown(report: RunReport) -> str:
                 [
                     f"### {finding.severity.upper()} {finding.code}",
                     "",
-                    f"- File: `{finding.file}`",
-                    f"- Field: `{finding.field}`",
+                    f"- File: {_cell(finding.file)}",
+                    f"- Field: {_cell(finding.field)}",
                     f"- Problem: {finding.message}",
                     f"- Repair: {finding.repair}",
                     "",
@@ -82,8 +83,8 @@ def render_markdown(report: RunReport) -> str:
         lines.extend(["| File | Field | Before | After |", "| --- | --- | --- | --- |"])
         for rewrite in report.rewrites:
             lines.append(
-                f"| `{_cell(rewrite.file)}` | `{_cell(rewrite.field)}` | "
-                f"`{_cell(rewrite.before)}` | `{_cell(rewrite.after)}` |"
+                f"| {_cell(rewrite.file)} | {_cell(rewrite.field)} | "
+                f"{_cell(rewrite.before)} | {_cell(rewrite.after)} |"
             )
         lines.append("")
     else:
@@ -103,4 +104,9 @@ def render_markdown(report: RunReport) -> str:
 
 
 def _cell(value: str) -> str:
-    return value.replace("|", "\\|").replace("`", "\\`").replace("\n", " ")
+    return (
+        escape(value, quote=False)
+        .replace("|", "&#124;")
+        .replace("`", "&#96;")
+        .replace("\n", "<br>")
+    )

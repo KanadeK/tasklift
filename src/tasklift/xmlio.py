@@ -25,9 +25,9 @@ def discover_task_files(target: Path) -> list[Path]:
 
     if not target.exists():
         raise TaskXmlError("TL100", target, "input does not exist")
+    if target.is_symlink():
+        raise TaskXmlError("TL100", target, "symbolic-link inputs are not accepted")
     if target.is_file():
-        if target.is_symlink():
-            raise TaskXmlError("TL100", target, "symbolic-link inputs are not accepted")
         if target.suffix.lower() != ".xml":
             raise TaskXmlError("TL100", target, "input file must have an .xml suffix")
         return [target]
@@ -63,13 +63,15 @@ def load_task(source: Path) -> TaskDocument:
     if size > MAX_TASK_XML_BYTES:
         raise TaskXmlError("TL100", source, "task XML exceeds the 5 MiB limit")
 
-    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     try:
-        tree = ET.parse(source, parser=parser)
+        data = source.read_bytes()
+        if _contains_forbidden_declaration(data):
+            raise TaskXmlError("TL101", source, "DTD and entity declarations are not accepted")
+        parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+        root = ET.fromstring(data, parser=parser)
     except (ET.ParseError, OSError) as error:
         raise TaskXmlError("TL101", source, f"cannot parse task XML: {error}") from error
-
-    root = tree.getroot()
+    assert root is not None
     if root.tag != _tag("Task"):
         raise TaskXmlError("TL101", source, "root must use the Task Scheduler 2.0 namespace")
 
@@ -83,8 +85,19 @@ def load_task(source: Path) -> TaskDocument:
 
     uri_element = root.find("task:RegistrationInfo/task:URI", NS)
     uri = (uri_element.text or "").strip() if uri_element is not None else None
-    return TaskDocument(source=source, tree=tree, root=root, uri=uri or None)
+    return TaskDocument(source=source, root=root, uri=uri or None)
 
 
 def _tag(local_name: str) -> str:
     return f"{{{TASK_NAMESPACE}}}{local_name}"
+
+
+def _contains_forbidden_declaration(data: bytes) -> bool:
+    upper = data.upper()
+    for token in ("<!DOCTYPE", "<!ENTITY"):
+        if any(
+            token.encode(encoding).upper() in upper
+            for encoding in ("ascii", "utf-16le", "utf-16be")
+        ):
+            return True
+    return False

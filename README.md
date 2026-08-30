@@ -35,8 +35,9 @@ that the new machine cannot reproduce. Blind search-and-replace is worse:
 different grammars.
 
 TaskLift uses the XML structure Microsoft already defines. It rewrites only
-`Exec/Command`, `Exec/WorkingDirectory`, and documented `UserId` fields. A path
-inside `Arguments` remains untouched and gets a review warning.
+`Exec/Command`, `Exec/WorkingDirectory`, and documented `UserId`/principal
+`GroupId` fields. A path inside `Arguments` remains untouched and gets a review
+warning.
 
 ## Install
 
@@ -96,7 +97,7 @@ The task name is your decision; TaskLift does not infer or execute that command.
 | --- | --- | --- |
 | `TL201` | Error | Absolute command lacks an explicit path mapping |
 | `TL202` | Error | Absolute working directory lacks an explicit path mapping |
-| `TL203` | Error | Account-bound `UserId` lacks an exact user mapping |
+| `TL203` | Error | Account-bound `UserId` or `GroupId` lacks an exact user mapping |
 | `TL204` | Error | COM, email, message, or another non-Exec action needs target-machine work |
 | `TL205` | Error | Security descriptor may bind source-machine identities |
 | `TL301` | Warning | Relative command depends on the target `PATH` |
@@ -135,8 +136,9 @@ tasklift audit .\exported --format json > tasklift-audit.json
 
 Task XML is untrusted input. TaskLift never executes XML content, expands a
 task action, or follows input symlinks. It accepts at most 1,000 XML files and
-5 MiB per XML document. The tool is not an OS sandbox and does not prove that a
-task is safe to run; it proves only the documented migration checks.
+5 MiB per XML document, and rejects DTD/entity declarations before parsing. The
+tool is not an OS sandbox and does not prove that a task is safe to run; it
+proves only the documented migration checks.
 
 Read [SECURITY.md](SECURITY.md) before using exported tasks from an untrusted
 source.

@@ -56,7 +56,9 @@ the executable will actually exist at the mapped target.
 Repair: add a path mapping for the directory or an ancestor. Confirm the target
 directory exists and has the intended permissions.
 
-### TL203 - unmapped UserId
+### TL203 - unmapped task identity
+
+`UserId` or principal `GroupId` is bound to a source identity.
 
 Repair: add an exact user mapping such as
 `--user-map 'OLDPC\Alice=NEWPC\Alice'`. Confirm the target account and logon

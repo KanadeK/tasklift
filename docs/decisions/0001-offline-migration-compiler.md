@@ -22,8 +22,9 @@ separate fields. Only the first and third have reliable path semantics.
 
 TaskLift parses exported XML with the Python standard library, analyzes every
 task offline, and writes a new directory only when explicit mappings resolve
-all blockers. It rewrites structured path and user fields only. Arguments stay
-byte-for-text identical and receive a warning when they look path-bound.
+all blockers. It rewrites structured path and Task Scheduler identity fields
+only. Arguments stay byte-for-text identical and receive a warning when they
+look path-bound.
 
 The source tree is immutable, output is nonexistent-before-run, and a blocked
 plan leaves no output. The tool never registers tasks.

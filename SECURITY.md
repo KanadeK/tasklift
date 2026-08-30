@@ -19,6 +19,7 @@ Enforced boundaries:
 - no XML content is executed or sent to a shell;
 - input symlinks are rejected;
 - at most 1,000 XML files and 5 MiB per file are accepted;
+- DTD and entity declarations are rejected before XML parsing;
 - only the documented Task Scheduler namespace and required action structure
   are accepted;
 - source files are never modified;

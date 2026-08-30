@@ -16,8 +16,8 @@ files are never modified.
 1. The first release targets Task Scheduler 2.0 XML in Microsoft's documented
    namespace, not legacy `.job` files.
 2. TaskLift rewrites only structured `Exec/Command`,
-   `Exec/WorkingDirectory`, and `UserId` elements. It does not guess at the
-   quoting or grammar of `Arguments`.
+   `Exec/WorkingDirectory`, `UserId`, and principal `GroupId` elements. It does
+   not guess at the quoting or grammar of `Arguments`.
 3. `Exec` actions are portable candidates. COM, email, and message actions are
    blockers because a copied definition alone cannot establish their target
    machine prerequisites.
@@ -89,7 +89,8 @@ replacement value.
   exit 2).
 - `TL201`: absolute command has no explicit path mapping (blocker).
 - `TL202`: absolute working directory has no explicit path mapping (blocker).
-- `TL203`: account-bound `UserId` has no explicit user mapping (blocker).
+- `TL203`: account-bound `UserId` or `GroupId` has no explicit user mapping
+  (blocker).
 - `TL204`: unsupported action requires target-machine review (blocker).
 - `TL205`: security descriptor requires target-machine review (blocker).
 - `TL301`: relative command depends on target PATH (warning).

@@ -35,7 +35,10 @@ class PathMappings:
             folded_source = ntpath.normcase(mapping.source)
             if folded_candidate == folded_source:
                 return mapping.target
-            if folded_candidate.startswith(folded_source + "\\"):
+            source_boundary = (
+                folded_source if folded_source.endswith("\\") else folded_source + "\\"
+            )
+            if folded_candidate.startswith(source_boundary):
                 return ntpath.normpath(mapping.target + candidate[len(mapping.source) :])
         return None
 
@@ -248,9 +251,10 @@ def _rewrite_users(
 ) -> None:
     fields: list[tuple[str, ET.Element[str]]] = []
     for index, principal in enumerate(root.findall("task:Principals/task:Principal", NS), start=1):
-        user = principal.find("task:UserId", NS)
-        if user is not None and (user.text or "").strip():
-            fields.append((f"Principals/Principal[{index}]/UserId", user))
+        for identity_name in ("UserId", "GroupId"):
+            identity = principal.find(f"task:{identity_name}", NS)
+            if identity is not None and (identity.text or "").strip():
+                fields.append((f"Principals/Principal[{index}]/{identity_name}", identity))
     for trigger_name in ("LogonTrigger", "SessionStateChangeTrigger"):
         for index, trigger in enumerate(
             root.findall(f"task:Triggers/task:{trigger_name}", NS), start=1
@@ -271,7 +275,7 @@ def _rewrite_users(
                     "TL203",
                     "error",
                     field,
-                    "account-bound UserId has no explicit user mapping",
+                    "account-bound identity has no explicit user mapping",
                     "Add an exact --user-map for this identity.",
                 )
             )

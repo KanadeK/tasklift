@@ -90,3 +90,43 @@ def test_rejects_xml_larger_than_the_documented_boundary(tmp_path: Path) -> None
 
     assert raised.value.code == "TL100"
     assert "5 MiB" in str(raised.value)
+
+
+def test_rejects_a_symlinked_input_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    linked = tmp_path / "linked"
+    linked.mkdir()
+    (linked / "task.xml").write_text(task_xml(), encoding="utf-8")
+    monkeypatch.setattr(Path, "is_symlink", lambda path: path == linked)
+
+    with pytest.raises(TaskXmlError) as raised:
+        discover_task_files(linked)
+
+    assert raised.value.code == "TL100"
+    assert "symbolic-link" in str(raised.value)
+
+
+def test_rejects_dtd_or_entity_declarations_before_xml_parsing(tmp_path: Path) -> None:
+    source = tmp_path / "entity.xml"
+    source.write_text(
+        f"""<!DOCTYPE Task [<!ENTITY source "old-machine">]>
+<Task xmlns="{NS}"><Actions><Exec><Command>&source;</Command></Exec></Actions></Task>
+""",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(TaskXmlError) as raised:
+        load_task(source)
+
+    assert raised.value.code == "TL101"
+    assert "DTD" in str(raised.value)
+
+
+def test_loads_utf16_task_scheduler_export(tmp_path: Path) -> None:
+    source = tmp_path / "utf16.xml"
+    source.write_text(
+        task_xml().replace('encoding="UTF-8"', 'encoding="UTF-16"'), encoding="utf-16"
+    )
+
+    assert load_task(source).uri == r"\Demo"

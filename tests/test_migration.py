@@ -114,6 +114,12 @@ def test_longest_component_bounded_path_mapping_wins() -> None:
     assert mappings.rewrite(r"C:\Windows\System32\cmd.exe") is None
 
 
+def test_drive_root_mapping_matches_descendants() -> None:
+    mappings = parse_path_mappings(["C:\\=D:\\"])
+
+    assert mappings.rewrite(r"C:\Users\Alice\job.cmd") == r"D:\Users\Alice\job.cmd"
+
+
 @pytest.mark.parametrize(
     "raw",
     [
@@ -146,6 +152,30 @@ def test_builtin_identity_and_portable_command_need_no_mapping(tmp_path: Path) -
 
     assert finding_codes(result) == ["TL301", "TL303"]
     assert not result.has_errors
+
+
+def test_principal_group_id_is_mapped_like_other_account_bound_identities(tmp_path: Path) -> None:
+    xml = bound_task_xml().replace(
+        "<UserId>OLDPC\\Alice</UserId>\n      <LogonType>",
+        "<GroupId>OLDPC\\Operators</GroupId>\n      <LogonType>",
+        1,
+    )
+    document = load_task(write_task(tmp_path, xml))
+
+    blocked = compile_task(document, path_mappings=(), user_mappings=())
+    assert any(
+        finding.code == "TL203" and finding.field.endswith("/GroupId")
+        for finding in blocked.findings
+    )
+
+    mapped = compile_task(
+        document,
+        path_mappings=parse_path_mappings([r"C:\Users\Alice=D:\Profiles\Alice"]),
+        user_mappings=parse_user_mappings([r"OLDPC\Operators=NEWPC\Operators"]),
+    )
+    group = mapped.root.find("task:Principals/task:Principal/task:GroupId", NS)
+    assert group is not None and group.text == r"NEWPC\Operators"
+    assert any(rewrite.field.endswith("/GroupId") for rewrite in mapped.rewrites)
 
 
 def test_unsupported_action_and_security_descriptor_block_compilation(tmp_path: Path) -> None:

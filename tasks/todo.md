@@ -7,9 +7,9 @@
 - [x] Parser implementation green.
 - [x] RED analysis/rewrite tests observed failing.
 - [x] Analysis/rewrite implementation green.
-- [ ] CLI/report/example tests and implementation complete.
-- [ ] Documentation, CI, packaging, and repair workflow complete.
-- [ ] Local release gate passes.
+- [x] CLI/report/example tests and implementation complete.
+- [x] Documentation, CI, packaging, and repair workflow complete.
+- [x] Local release gate passes (`TASKLIFT_RELEASE_GATE=PASS`, 94.59% branch coverage).
 - [ ] Five-axis review complete; all blocking findings fixed.
 - [ ] Clean `main`, annotated `v0.1.0`, and public repository verified.
 - [ ] GitHub CI and Release assets verified.

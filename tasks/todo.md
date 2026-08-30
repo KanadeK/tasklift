@@ -3,8 +3,8 @@
 - [x] Candidate inventory and representative competitor review completed.
 - [x] Official XML schema and registration documentation reviewed.
 - [x] Spec, ADR, plan, and project rules written before product code.
-- [ ] RED parser tests observed failing.
-- [ ] Parser implementation green and committed.
+- [x] RED parser tests observed failing.
+- [x] Parser implementation green.
 - [ ] RED analysis/rewrite tests observed failing.
 - [ ] Analysis/rewrite implementation green and committed.
 - [ ] CLI/report/example tests and implementation complete.

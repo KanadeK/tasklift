@@ -11,8 +11,8 @@
 - [x] Documentation, CI, packaging, and repair workflow complete.
 - [x] Local release gate passes (`TASKLIFT_RELEASE_GATE=PASS`, 95.50% branch coverage).
 - [x] Five-axis review complete; all five blocking findings fixed.
-- [ ] Clean `main`, annotated `v0.1.0`, and public repository verified.
-- [ ] GitHub CI and Release assets verified.
-- [ ] Public wheel fresh-install success/failure paths verified.
-- [ ] Contributor list contains only the owner.
-- [ ] Gmail completion notice sent to self.
+- [x] Clean `main`, annotated `v0.1.0`, and public repository verified.
+- [x] GitHub CI and Release assets verified.
+- [x] Public wheel fresh-install success/failure paths verified.
+- [x] Contributor list contains only the owner.
+- [x] Gmail completion notice explicitly canceled by the owner.

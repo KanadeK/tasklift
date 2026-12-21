@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KanadeK/tasklift/actions/workflows/ci.yml/badge.svg)](https://github.com/KanadeK/tasklift/actions/workflows/ci.yml)
 [![Python 3.11-3.14](https://img.shields.io/badge/python-3.11--3.14-3776AB)](https://www.python.org/)
-[![MIT](https://img.shields.io/badge/license-MIT-161616)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 **Move exported Windows scheduled tasks without carrying the old machine's
 paths and accounts into the new one.**
